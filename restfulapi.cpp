@@ -10,6 +10,7 @@
 #include <vdr/plugin.h>
 #include "serverthread.h"
 #include "statusmonitor.h"
+#include "changestatetracker.h"
 
 static const char *VERSION        = "0.2.6.6";
 static const char *DESCRIPTION    = "Offers a RESTful-API to retrieve data from VDR";
@@ -20,6 +21,9 @@ private:
   // Add any member variables or functions you may need here.
   cServerThread serverThread;
   StatusMonitor* statusMonitor;
+#if APIVERSNUM > 20300
+  cStateKey channelStateKey;
+#endif
 public:
   cPluginRestfulapi(void);
   virtual ~cPluginRestfulapi();
@@ -175,6 +179,15 @@ void cPluginRestfulapi::MainThreadHook(void)
   TaskScheduler* scheduler = TaskScheduler::get();
 
   scheduler->DoTasks();
+
+#if APIVERSNUM > 20300
+  // Native channel list changes need not trigger cStatus::ChannelChange.
+  // Keep the key across calls; zero timeout would block indefinitely.
+  if (cChannels::GetChannelsRead(channelStateKey, 1)) {
+     channelStateKey.Remove();
+     StateChangeTracker::UpdateChannels();
+  }
+#endif
  
   tChannelID channelID = scheduler->SwitchableChannel();
   
