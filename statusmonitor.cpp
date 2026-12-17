@@ -170,7 +170,10 @@ void StatusMonitor::ChannelChange(const cChannel *Channel)
 {
   (void)Channel;
 
+#if APIVERSNUM <= 20300
   StateChangeTracker::UpdateChannels();
+#endif
+  // Modern VDR reports the complete list revision in MainThreadHook.
 }
 
 void StatusMonitor::TimerChange(const cTimer *Timer, eTimerChange Change)
