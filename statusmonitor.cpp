@@ -277,9 +277,9 @@ void StatusMonitor::OsdItem(const char *Text, int Index)
   TextOsd* _tOsd = (TextOsd*)_osd;
   if (Text != NULL)
   {
-     bool result = _tOsd->ReplaceItem(new TextOsdItem((std::string)Text), Index);
-     if (!result) {
-        _tOsd->AddItem(new TextOsdItem((std::string)Text));
+     TextOsdItem* item = new TextOsdItem((std::string)Text);
+     if (!_tOsd->ReplaceItem(item, Index)) {
+        _tOsd->AddItem(item);
      }
   }
 }

@@ -141,7 +141,7 @@ class StatusMonitor : public cStatus
     void OsdProgramme(time_t PresentTime, const char *PresentTitle, const char *PresentSubtitle, time_t FollowingTime, const char *FollowingTitle, const char *FollowingSubtitle);
   public:
     StatusMonitor() { _osd = NULL; };
-    ~StatusMonitor() { };
+    ~StatusMonitor() { OsdDestroy(); };
     static StatusMonitor* get();
     BasicOsd* getOsd() { return _osd; }
     int getChannel() { return channel_number; }
