@@ -647,14 +647,15 @@ time_t FileExtension::getModifiedSinceTime(cxxtools::http::Request& request) {
  */
 bool FileExtension::exists(string path) {
 
-  char* nptr = NULL;
   const char* cPath = path.c_str();
-  char* rPath = realpath(cPath, nptr);
+  char* rPath = realpath(cPath, NULL);
 
   dsyslog("restfulapi: FileExtension: requested path %s", cPath);
   dsyslog("restfulapi: FileExtension: realpath %s", rPath);
 
-  if (!rPath || (rPath && strcmp(cPath, rPath) != 0)) {
+  bool samePath = rPath && strcmp(cPath, rPath) == 0;
+  free(rPath);
+  if (!samePath) {
       dsyslog("restfulapi: realpath does not match requested path");
       return false;
   }
