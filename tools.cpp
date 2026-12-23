@@ -2043,16 +2043,11 @@ void TaskScheduler::DoTasks()
 
 TaskScheduler::~TaskScheduler()
 {
-  BaseTask* bt = NULL;
-  do
-  {
-    if (bt != NULL) 
-    {
-       tasks.pop_front();
-       delete bt;
-    }
-    bt = tasks.front();
-  }while(bt != NULL);
+  // front() on an empty list is undefined: with _GLIBCXX_ASSERTIONS it
+  // aborts VDR while the plugin is unloaded at shutdown.
+  for (BaseTask* bt : tasks)
+      delete bt;
+  tasks.clear();
 }
 
 void TaskScheduler::SwitchableChannel(tChannelID channel)
